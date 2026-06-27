@@ -1,0 +1,355 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Glyphforge",
+    "version": "1.0.0",
+    "description": "Image-to-text-art conversion API. Convert images to ASCII, Braille, Unicode blocks, and more. Text to FIGlet banners.",
+    "x-guidance": "Send a POST with a base64-encoded image in the 'image' field. Supported endpoints: /api/ascii (ASCII art), /api/braille (Braille Unicode), /api/color-ascii (ANSI colored), /api/pixelate (pixelated PNG), /api/unicode-block (Unicode block art), /api/text-banner (FIGlet text). Free endpoint: /api/list returns all endpoints.",
+    "contact": {
+      "email": "merchants@merit.systems"
+    }
+  },
+  "paths": {
+    "/api/ascii": {
+      "post": {
+        "operationId": "ascii",
+        "summary": "Image to ASCII art",
+        "description": "Convert an image to ASCII art using brightness-to-character mapping. Supports multiple charsets: standard, detailed, simple, blocks.",
+        "tags": ["Image Conversion"],
+        "x-payment-info": {
+          "price": { "mode": "fixed", "currency": "USD", "amount": "0.05" },
+          "protocols": [{ "x402": {} }]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": { "type": "string", "description": "Base64-encoded image (PNG, JPEG, WEBP)" },
+                  "width": { "type": "integer", "default": 80, "description": "Output width in characters" },
+                  "charset": { "type": "string", "enum": ["standard", "detailed", "simple", "blocks"], "default": "standard", "description": "Character set for mapping" }
+                },
+                "required": ["image"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ASCII art string",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "ascii": { "type": "string", "description": "The ASCII art output" },
+                        "width": { "type": "integer" },
+                        "height": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": { "description": "Payment Required" }
+        }
+      }
+    },
+    "/api/braille": {
+      "post": {
+        "operationId": "braille",
+        "summary": "Image to Braille Unicode art",
+        "description": "Convert an image to Braille Unicode art. Higher resolution than ASCII — each character encodes a 2x4 dot grid.",
+        "tags": ["Image Conversion"],
+        "x-payment-info": {
+          "price": { "mode": "fixed", "currency": "USD", "amount": "0.05" },
+          "protocols": [{ "x402": {} }]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": { "type": "string", "description": "Base64-encoded image (PNG, JPEG, WEBP)" },
+                  "width": { "type": "integer", "default": 80, "description": "Output width in braille characters" },
+                  "threshold": { "type": "integer", "default": 128, "description": "Brightness threshold (0-255) for dot on/off" }
+                },
+                "required": ["image"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Braille art string",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "braille": { "type": "string", "description": "The Braille art output" },
+                        "width": { "type": "integer" },
+                        "height": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": { "description": "Payment Required" }
+        }
+      }
+    },
+    "/api/color-ascii": {
+      "post": {
+        "operationId": "colorAscii",
+        "summary": "Image to ANSI-colored ASCII art",
+        "description": "Convert an image to ASCII art with ANSI 24-bit true color codes. Renders in color terminals.",
+        "tags": ["Image Conversion"],
+        "x-payment-info": {
+          "price": { "mode": "fixed", "currency": "USD", "amount": "0.10" },
+          "protocols": [{ "x402": {} }]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": { "type": "string", "description": "Base64-encoded image (PNG, JPEG, WEBP)" },
+                  "width": { "type": "integer", "default": 60, "description": "Output width in characters" },
+                  "charset": { "type": "string", "enum": ["standard", "detailed", "simple", "blocks"], "default": "standard", "description": "Character set for mapping" }
+                },
+                "required": ["image"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ANSI-colored ASCII art string",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "coloredAscii": { "type": "string", "description": "The ANSI-colored ASCII art output" },
+                        "width": { "type": "integer" },
+                        "height": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": { "description": "Payment Required" }
+        }
+      }
+    },
+    "/api/pixelate": {
+      "post": {
+        "operationId": "pixelate",
+        "summary": "Pixelate an image",
+        "description": "Downscale and pixelate an image with optional color quantization. Returns a base64-encoded PNG.",
+        "tags": ["Image Processing"],
+        "x-payment-info": {
+          "price": { "mode": "fixed", "currency": "USD", "amount": "0.05" },
+          "protocols": [{ "x402": {} }]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": { "type": "string", "description": "Base64-encoded image (PNG, JPEG, WEBP)" },
+                  "pixelSize": { "type": "integer", "default": 8, "description": "Size of each pixel block" },
+                  "colors": { "type": "integer", "default": 16, "description": "Number of colors to quantize to" }
+                },
+                "required": ["image"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pixelated image as base64 PNG",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "image": { "type": "string", "description": "Base64-encoded pixelated PNG" },
+                        "width": { "type": "integer" },
+                        "height": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": { "description": "Payment Required" }
+        }
+      }
+    },
+    "/api/unicode-block": {
+      "post": {
+        "operationId": "unicodeBlock",
+        "summary": "Image to Unicode block art with color",
+        "description": "Convert an image to Unicode block characters with ANSI 24-bit color. Uses half-block characters for vertical resolution.",
+        "tags": ["Image Conversion"],
+        "x-payment-info": {
+          "price": { "mode": "fixed", "currency": "USD", "amount": "0.10" },
+          "protocols": [{ "x402": {} }]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": { "type": "string", "description": "Base64-encoded image (PNG, JPEG, WEBP)" },
+                  "width": { "type": "integer", "default": 60, "description": "Output width in characters" }
+                },
+                "required": ["image"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Unicode block art with ANSI color",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "blockArt": { "type": "string", "description": "The Unicode block art output" },
+                        "width": { "type": "integer" },
+                        "height": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": { "description": "Payment Required" }
+        }
+      }
+    },
+    "/api/text-banner": {
+      "post": {
+        "operationId": "textBanner",
+        "summary": "Text to ASCII art banner",
+        "description": "Convert text to a large ASCII art banner using FIGlet. 20+ built-in fonts available.",
+        "tags": ["Text Art"],
+        "x-payment-info": {
+          "price": { "mode": "fixed", "currency": "USD", "amount": "0.05" },
+          "protocols": [{ "x402": {} }]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": { "type": "string", "minLength": 1, "description": "Text to render as ASCII banner" },
+                  "font": { "type": "string", "default": "Standard", "description": "FIGlet font name (e.g. Standard, Slant, Banner3, Doom, Big)" }
+                },
+                "required": ["text"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ASCII art banner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "banner": { "type": "string", "description": "The ASCII art banner" },
+                        "font": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": { "description": "Payment Required" }
+        }
+      }
+    },
+    "/api/list": {
+      "get": {
+        "operationId": "listEndpoints",
+        "summary": "List all available endpoints",
+        "description": "Returns all endpoints with their prices and descriptions. Free, no payment required.",
+        "tags": ["Meta"],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Endpoint catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "name": { "type": "string" },
+                        "version": { "type": "string" },
+                        "endpoints": { "type": "array", "items": { "type": "object" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
